@@ -1,6 +1,7 @@
 import Product from "../models/Product.js";
 import User from "../models/User.js";
 import { uploadProductImage } from "../config/cloudinary.js";
+import { isNonNegativeInteger } from "../utils/quantity.js";
 
 // @desc    Create a new product listing
 // @route   POST /api/products
@@ -13,6 +14,10 @@ export const createProduct = async (req, res, next) => {
       return res.status(400).json({
         message: "Please fill in all required product fields (name, category, description, price, quantity)",
       });
+    }
+
+    if (!isNonNegativeInteger(quantity)) {
+      return res.status(400).json({ message: "Quantity must be a whole number (0 or more)" });
     }
 
     let productImages = [];
@@ -270,7 +275,12 @@ export const updateProduct = async (req, res, next) => {
     if (description) product.description = description.trim();
     if (price !== undefined) product.price = Number(price);
     if (unit) product.unit = unit.trim();
-    if (quantity !== undefined) product.quantity = Number(quantity);
+    if (quantity !== undefined) {
+      if (!isNonNegativeInteger(quantity)) {
+        return res.status(400).json({ message: "Quantity must be a whole number (0 or more)" });
+      }
+      product.quantity = Number(quantity);
+    }
 
     // Handle new uploaded images if provided
     if (req.files && req.files.length > 0) {
@@ -328,8 +338,8 @@ export const updateStockQuantity = async (req, res, next) => {
   try {
     const { quantity } = req.body;
 
-    if (quantity === undefined || quantity < 0) {
-      return res.status(400).json({ message: "Please provide a valid non-negative quantity" });
+    if (!isNonNegativeInteger(quantity)) {
+      return res.status(400).json({ message: "Quantity must be a whole number (0 or more)" });
     }
 
     const product = await Product.findById(req.params.id);

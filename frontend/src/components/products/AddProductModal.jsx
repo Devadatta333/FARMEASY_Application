@@ -224,9 +224,12 @@ const AddProductModal = ({ isOpen, onClose, onProductCreated }) => {
                 </label>
                 <input
                   type="number"
+                  step="1"
                   {...register('quantity', {
                     required: 'Quantity is required',
                     min: { value: 0, message: 'Quantity cannot be negative' },
+                    validate: (value) =>
+                      Number.isInteger(Number(value)) || 'Quantity must be a whole number',
                   })}
                   className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
                   placeholder="50"

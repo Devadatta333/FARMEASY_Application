@@ -83,7 +83,7 @@ const OrderSuccessModal = ({ isOpen, order, onClose }) => {
                 <span className="font-black text-emerald-700 text-sm">
                   ₹{order.totalAmount}
                   <span className="text-[10px] text-slate-400 font-normal ml-1">
-                    ({order.paymentMethod} - {order.paymentStatus})
+                    ({order.paymentMethod} - {order.paymentStatus === 'DemoPaid' ? 'Demo Paid' : order.paymentStatus === 'PaymentClaimed' ? 'Payment Claimed' : order.paymentStatus})
                   </span>
                 </span>
               </div>

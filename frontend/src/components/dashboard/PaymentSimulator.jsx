@@ -79,11 +79,11 @@ const PaymentSimulator = ({
                   <Lock className="w-6 h-6" />
                 </div>
                 <h3 className="text-xl font-black text-slate-900">
-                  Simulated Payment Gateway
+                  DEMO — Simulated Payment
                 </h3>
                 <p className="text-xs text-slate-500 flex items-center justify-center space-x-1">
                   <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>256-Bit SSL Encrypted • FarmEasy Express</span>
+                  <span>Demo only — no real bank or UPI account is connected</span>
                 </p>
               </div>
 
@@ -106,7 +106,7 @@ const PaymentSimulator = ({
                       <QrCode className="w-28 h-28 text-slate-800" />
                     </div>
                     <p className="text-[11px] text-slate-500 font-semibold">
-                      Scan QR with GPay / PhonePe / Paytm or enter VPA
+                      DEMO QR — not linked to any bank or merchant UPI account
                     </p>
                   </div>
 
@@ -206,10 +206,10 @@ const PaymentSimulator = ({
                   className="w-full py-3.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-lg shadow-emerald-600/25 transition-all transform hover:-translate-y-0.5 flex items-center justify-center space-x-2"
                 >
                   <ShieldCheck className="w-4 h-4" />
-                  <span>Authorize & Pay ₹{amount}</span>
+                  <span>Simulate Demo Payment ₹{amount}</span>
                 </button>
                 <p className="text-[10px] text-slate-400 text-center mt-2">
-                  * Note: This is a secure test payment simulation. No real money will be charged.
+                  * DEMO: This is a simulated payment. No real money is charged or verified.
                 </p>
               </div>
             </div>
@@ -248,10 +248,10 @@ const PaymentSimulator = ({
 
               <div>
                 <h4 className="text-xl font-black text-slate-900">
-                  Payment Verified!
+                  Demo Payment Recorded
                 </h4>
                 <p className="text-xs text-slate-500 mt-1">
-                  Transaction Authorized • Finalizing Farm Order
+                  No real payment was verified. Finalizing demo order.
                 </p>
               </div>
             </div>

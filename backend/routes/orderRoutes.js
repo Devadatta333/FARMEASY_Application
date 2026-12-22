@@ -7,6 +7,8 @@ import {
   getAllOrders,
   getOrderById,
   updateOrderStatus,
+  claimPayment,
+  verifyPayment,
   cancelOrder,
 } from "../controllers/orderController.js";
 
@@ -20,6 +22,8 @@ router.get("/farmer-orders", authorizeRoles("farmer", "admin"), getFarmerOrders)
 router.get("/admin", authorizeRoles("admin"), getAllOrders);
 router.get("/:id", getOrderById);
 router.patch("/:id/status", authorizeRoles("farmer", "admin"), updateOrderStatus);
+router.patch("/:id/payment-claim", claimPayment);
+router.patch("/:id/payment", authorizeRoles("admin"), verifyPayment);
 router.patch("/:id/cancel", cancelOrder);
 
 export default router;

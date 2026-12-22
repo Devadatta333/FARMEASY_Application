@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { isNonNegativeInteger } from "../utils/quantity.js";
 
 const productSchema = new mongoose.Schema(
   {
@@ -45,6 +46,10 @@ const productSchema = new mongoose.Schema(
       type: Number,
       required: [true, "Please specify available inventory quantity"],
       min: [0, "Quantity cannot be negative"],
+      validate: {
+        validator: isNonNegativeInteger,
+        message: "Quantity must be a whole number (0 or more)",
+      },
       default: 0,
     },
     images: [

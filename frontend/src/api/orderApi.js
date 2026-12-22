@@ -30,6 +30,16 @@ export const updateOrderStatusApi = async (id, statusData) => {
   return response.data;
 };
 
+export const claimPaymentApi = async (id, claimData = {}) => {
+  const response = await axiosClient.patch(`/orders/${id}/payment-claim`, claimData);
+  return response.data;
+};
+
+export const verifyPaymentApi = async (id, paymentData) => {
+  const response = await axiosClient.patch(`/orders/${id}/payment`, paymentData);
+  return response.data;
+};
+
 export const cancelOrderApi = async (id, cancelData) => {
   const response = await axiosClient.patch(`/orders/${id}/cancel`, cancelData);
   return response.data;

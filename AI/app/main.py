@@ -108,7 +108,22 @@ def chat(req: ChatRequest):
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                 detail="Configured Gemini model not found or unsupported for this account."
             )
-        
+        if "DEADLINE_EXCEEDED" in err_msg or "504" in err_msg:
+            raise HTTPException(
+                status_code=status.HTTP_504_GATEWAY_TIMEOUT,
+                detail="The AI generation request timed out. Please try again."
+            )
+        if "UNAVAILABLE" in err_msg or "503" in err_msg:
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="The AI provider is temporarily unavailable. Please try again."
+            )
+        if "API_KEY_INVALID" in err_msg or "UNAUTHENTICATED" in err_msg or "API key not valid" in err_msg:
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail="AI provider credentials are invalid or missing. Check GOOGLE_API_KEY in AI/.env."
+            )
+
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="An error occurred while generating the AI response."

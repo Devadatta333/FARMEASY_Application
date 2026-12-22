@@ -25,9 +25,13 @@ dist/
 build/
 frontend/dist/
 
-# Vector store data
+# Vector store data (including atomic-build temp/backup directories)
 data/faiss_index/
 AI/data/faiss_index/
+AI/data/faiss_index*/
+
+# Runtime uploads (local image-storage fallback)
+backend/uploads/
 
 # Logs & temp
 *.log

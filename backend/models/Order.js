@@ -1,4 +1,6 @@
 import mongoose from "mongoose";
+import { isPositiveInteger } from "../utils/quantity.js";
+import { PAYMENT_STATUSES } from "../utils/orderRules.js";
 
 const orderItemSchema = new mongoose.Schema({
   product: {
@@ -17,6 +19,10 @@ const orderItemSchema = new mongoose.Schema({
   quantity: {
     type: Number,
     required: true,
+    validate: {
+      validator: isPositiveInteger,
+      message: "Order item quantity must be a whole number greater than 0",
+    },
   },
   unit: {
     type: String,
@@ -62,8 +68,28 @@ const orderSchema = new mongoose.Schema(
     },
     paymentStatus: {
       type: String,
-      enum: ["Pending", "Paid", "Failed"],
+      enum: PAYMENT_STATUSES,
       default: "Pending",
+    },
+    paymentClaimedAt: {
+      type: Date,
+    },
+    paymentClaimNote: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+    paymentVerifiedAt: {
+      type: Date,
+    },
+    paymentVerifiedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+    },
+    paymentVerificationNote: {
+      type: String,
+      default: "",
+      trim: true,
     },
     subtotal: {
       type: Number,

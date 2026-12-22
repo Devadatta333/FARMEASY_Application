@@ -1,5 +1,5 @@
+import config from "./config/env.js";
 import express from "express";
-import dotenv from "dotenv";
 import cors from "cors";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -16,8 +16,6 @@ import { errorHandler, notFound } from "./middleware/errorMiddleware.js";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-dotenv.config();
-
 // Connect to MongoDB Database
 connectDB();
 
@@ -26,7 +24,7 @@ const app = express();
 // Middlewares
 app.use(
   cors({
-    origin: process.env.CLIENT_URL || "http://localhost:5173",
+    origin: config.server.clientUrl,
     credentials: true,
   })
 );
@@ -53,7 +51,7 @@ app.use("/api/ai", aiRoutes);
 app.use(notFound);
 app.use(errorHandler);
 
-const PORT = process.env.PORT || 3333;
+const PORT = config.server.port;
 
 app.listen(PORT, () => {
   console.log(`🚀 FarmEasy Backend Server running on port ${PORT}`);
