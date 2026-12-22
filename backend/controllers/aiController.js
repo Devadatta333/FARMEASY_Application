@@ -1,9 +1,10 @@
+import config from "../config/env.js";
 import Product from "../models/Product.js";
 
 const getAIServiceConfig = () => {
   return {
-    url: process.env.AI_SERVICE_URL || "http://localhost:8000",
-    internalKey: process.env.AI_INTERNAL_KEY || "long-random-string",
+    url: config.ai.serviceUrl,
+    internalKey: config.ai.internalKey,
   };
 };
 

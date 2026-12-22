@@ -8,6 +8,8 @@ import {
   getFarmerOrdersApi,
   getAllOrdersApi,
   updateOrderStatusApi,
+  claimPaymentApi,
+  verifyPaymentApi,
   cancelOrderApi,
 } from '../../api/orderApi';
 import {
@@ -45,6 +47,8 @@ const OrdersPage = () => {
   const [statusUpdating, setStatusUpdating] = useState(false);
   const [cancelReason, setCancelReason] = useState('');
   const [showCancelModal, setShowCancelModal] = useState(false);
+  const [paymentNote, setPaymentNote] = useState('');
+  const [showClaimModal, setShowClaimModal] = useState(false);
 
   const fetchOrders = async () => {
     setLoading(true);
@@ -106,6 +110,59 @@ const OrdersPage = () => {
     } finally {
       setStatusUpdating(false);
     }
+  };
+
+  const handleClaimPayment = async (e) => {
+    e.preventDefault();
+    if (!selectedOrder) return;
+
+    setStatusUpdating(true);
+    try {
+      const res = await claimPaymentApi(selectedOrder._id, { note: paymentNote });
+      toast.success(res.message || 'Payment claim submitted for verification');
+      setShowClaimModal(false);
+      setPaymentNote('');
+      setSelectedOrder(res.order);
+      fetchOrders();
+    } catch (err) {
+      console.error('Payment Claim Error:', err);
+      toast.error(err.response?.data?.message || 'Failed to submit payment claim');
+    } finally {
+      setStatusUpdating(false);
+    }
+  };
+
+  const handleVerifyPayment = async (orderId, paymentStatus) => {
+    setStatusUpdating(true);
+    try {
+      const res = await verifyPaymentApi(orderId, { paymentStatus, note: paymentNote });
+      toast.success(res.message || `Payment marked ${paymentStatus}`);
+      setPaymentNote('');
+      if (selectedOrder && selectedOrder._id === orderId) {
+        setSelectedOrder(res.order);
+      }
+      fetchOrders();
+    } catch (err) {
+      console.error('Payment Verification Error:', err);
+      toast.error(err.response?.data?.message || 'Failed to update payment status');
+    } finally {
+      setStatusUpdating(false);
+    }
+  };
+
+  const paymentStatusLabel = (status) => {
+    if (status === 'DemoPaid') return 'Demo Paid';
+    if (status === 'PaymentClaimed') return 'Payment Claimed';
+    return status;
+  };
+
+  const nextStatusOptions = {
+    Pending: ['Confirmed'],
+    Confirmed: ['Processing'],
+    Processing: ['Shipped'],
+    Shipped: ['Delivered'],
+    Delivered: [],
+    Cancelled: [],
   };
 
   const getImageUrl = (img) => {
@@ -287,11 +344,12 @@ const OrdersPage = () => {
                           disabled={statusUpdating}
                           className="px-3 py-1.5 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-900 text-xs font-bold focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                          <option value="Pending">Pending</option>
-                          <option value="Confirmed">Confirm Order</option>
-                          <option value="Processing">Processing</option>
-                          <option value="Shipped">Mark Shipped</option>
-                          <option value="Delivered">Mark Delivered</option>
+                          <option value={order.orderStatus} disabled>{order.orderStatus}</option>
+                          {(nextStatusOptions[order.orderStatus] || []).map((next) => (
+                            <option key={next} value={next}>
+                              {next === 'Confirmed' ? 'Confirm Order' : next === 'Shipped' ? 'Mark Shipped' : next === 'Delivered' ? 'Mark Delivered' : next}
+                            </option>
+                          ))}
                         </select>
                       )}
                     </div>
@@ -446,7 +504,7 @@ const OrdersPage = () => {
                     Method: <span className="font-bold text-slate-800">{selectedOrder.paymentMethod}</span>
                   </p>
                   <p className="text-slate-600">
-                    Status: <span className="font-bold text-emerald-700">{selectedOrder.paymentStatus}</span>
+                    Status: <span className="font-bold text-emerald-700">{paymentStatusLabel(selectedOrder.paymentStatus)}</span>
                   </p>
                   <p className="text-slate-600 pt-1">
                     Total Amount: <span className="font-black text-emerald-700 text-sm">₹{selectedOrder.totalAmount}</span>
@@ -456,17 +514,54 @@ const OrdersPage = () => {
             </div>
 
             {/* Modal Footer Actions */}
-            <div className="p-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between shrink-0">
-              {selectedOrder.orderStatus !== 'Delivered' && selectedOrder.orderStatus !== 'Cancelled' ? (
-                <button
-                  onClick={() => setShowCancelModal(true)}
-                  className="px-4 py-2 rounded-xl text-xs font-bold text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 transition-colors"
-                >
-                  Cancel Order
-                </button>
-              ) : (
-                <div />
-              )}
+            <div className="p-4 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 shrink-0">
+              <div className="flex flex-wrap items-center gap-2">
+                {selectedOrder.orderStatus !== 'Delivered' && selectedOrder.orderStatus !== 'Cancelled' ? (
+                  <button
+                    onClick={() => setShowCancelModal(true)}
+                    className="px-4 py-2 rounded-xl text-xs font-bold text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 transition-colors"
+                  >
+                    Cancel Order
+                  </button>
+                ) : null}
+
+                {user?.role === 'consumer' &&
+                  selectedOrder.orderStatus !== 'Cancelled' &&
+                  ['Pending', 'Failed'].includes(selectedOrder.paymentStatus) && (
+                    <button
+                      onClick={() => setShowClaimModal(true)}
+                      className="px-4 py-2 rounded-xl text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition-colors"
+                    >
+                      Submit Payment Claim
+                    </button>
+                  )}
+
+                {user?.role === 'admin' && selectedOrder.paymentStatus === 'PaymentClaimed' && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <input
+                      type="text"
+                      value={paymentNote}
+                      onChange={(e) => setPaymentNote(e.target.value)}
+                      placeholder="Verification note (optional)"
+                      className="px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                    />
+                    <button
+                      onClick={() => handleVerifyPayment(selectedOrder._id, 'Paid')}
+                      disabled={statusUpdating}
+                      className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50"
+                    >
+                      Mark Paid (verified)
+                    </button>
+                    <button
+                      onClick={() => handleVerifyPayment(selectedOrder._id, 'Failed')}
+                      disabled={statusUpdating}
+                      className="px-4 py-2 rounded-xl text-xs font-bold text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 disabled:opacity-50"
+                    >
+                      Mark Failed
+                    </button>
+                  </div>
+                )}
+              </div>
 
               <button
                 onClick={() => setSelectedOrder(null)}
@@ -513,6 +608,46 @@ const OrdersPage = () => {
                 className="px-5 py-2 rounded-xl text-xs font-bold text-white bg-red-600 hover:bg-red-700 transition-colors disabled:opacity-50"
               >
                 {statusUpdating ? 'Cancelling...' : 'Confirm Cancellation'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Payment Claim Modal */}
+      {showClaimModal && selectedOrder && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+          <form onSubmit={handleClaimPayment} className="w-full max-w-md bg-white rounded-3xl p-6 border border-slate-100 shadow-2xl space-y-4">
+            <h3 className="text-base font-black text-slate-900">Submit payment claim for #{selectedOrder.orderNumber}</h3>
+            <p className="text-xs text-slate-500 leading-relaxed">
+              This records a claim for admin verification. It does not confirm that payment was received.
+            </p>
+
+            <div className="space-y-1">
+              <label className="block text-xs font-bold text-slate-700">Payment reference / note (optional)</label>
+              <textarea
+                value={paymentNote}
+                onChange={(e) => setPaymentNote(e.target.value)}
+                rows={2}
+                className="w-full p-3 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                placeholder="e.g. UPI reference number"
+              />
+            </div>
+
+            <div className="flex items-center justify-end space-x-3 pt-2">
+              <button
+                type="button"
+                onClick={() => setShowClaimModal(false)}
+                className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={statusUpdating}
+                className="px-5 py-2 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 transition-colors disabled:opacity-50"
+              >
+                {statusUpdating ? 'Submitting...' : 'Submit Claim'}
               </button>
             </div>
           </form>

@@ -1,10 +1,11 @@
 import crypto from "crypto";
+import config from "../config/env.js";
 import { OAuth2Client } from "google-auth-library";
 import User from "../models/User.js";
 import generateToken from "../utils/generateToken.js";
 import sendEmail from "../utils/sendEmail.js";
 
-const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+const googleClient = new OAuth2Client(config.google.clientId);
 
 // @desc    Register a new user (Farmer or Consumer)
 // @route   POST /api/auth/register
@@ -136,7 +137,7 @@ export const googleAuth = async (req, res, next) => {
     try {
       const ticket = await googleClient.verifyIdToken({
         idToken: credential,
-        audience: process.env.GOOGLE_CLIENT_ID,
+        audience: config.google.clientId,
       });
       payload = ticket.getPayload();
     } catch (err) {
@@ -227,7 +228,7 @@ export const forgotPassword = async (req, res, next) => {
     await user.save();
 
     // Create reset URL
-    const clientUrl = process.env.CLIENT_URL || "http://localhost:5173";
+    const clientUrl = config.server.clientUrl;
     const resetUrl = `${clientUrl}/reset-password/${resetToken}`;
 
     const message = `You are receiving this email because you (or someone else) requested a password reset for your FarmEasy account.\n\nPlease click on the following link or paste it into your browser to complete the process within 10 minutes:\n\n${resetUrl}\n\nIf you did not request this, please ignore this email and your password will remain unchanged.`;
@@ -256,7 +257,7 @@ export const forgotPassword = async (req, res, next) => {
 
       return res.status(200).json({
         message: "Password reset link sent to your email!",
-        resetToken: process.env.NODE_ENV !== "production" ? resetToken : undefined,
+        resetToken: config.nodeEnv !== "production" ? resetToken : undefined,
       });
     } catch (err) {
        console.error("Email Error:", err);

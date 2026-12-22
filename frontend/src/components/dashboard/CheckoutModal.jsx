@@ -269,7 +269,7 @@ const CheckoutModal = ({ isOpen, onClose }) => {
                     }`}
                   >
                     <QrCode className="w-5 h-5 text-purple-600" />
-                    <span className="text-[11px]">UPI / QR</span>
+                    <span className="text-[11px]">UPI / QR (DEMO)</span>
                   </button>
 
                   <button
@@ -282,7 +282,7 @@ const CheckoutModal = ({ isOpen, onClose }) => {
                     }`}
                   >
                     <CreditCard className="w-5 h-5 text-blue-600" />
-                    <span className="text-[11px]">Debit/Credit Card</span>
+                    <span className="text-[11px]">Debit/Credit Card (DEMO)</span>
                   </button>
 
                   <button
@@ -295,7 +295,7 @@ const CheckoutModal = ({ isOpen, onClose }) => {
                     }`}
                   >
                     <ShieldCheck className="w-5 h-5 text-amber-600" />
-                    <span className="text-[11px]">Net Banking</span>
+                    <span className="text-[11px]">Net Banking (DEMO)</span>
                   </button>
                 </div>
               </div>

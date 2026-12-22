@@ -1,4 +1,5 @@
 import jwt from "jsonwebtoken";
+import config from "../config/env.js";
 import User from "../models/User.js";
 
 // Middleware to protect routes via JWT token
@@ -9,8 +10,7 @@ export const protect = async (req, res, next) => {
   if (authHeader && authHeader.startsWith("Bearer")) {
     try {
       token = authHeader.split(" ")[1];
-      const secret = process.env.JWT_SECRET || process.env.AuthSecret || "farmeasy_jwt_secret";
-      const decoded = jwt.verify(token, secret);
+      const decoded = jwt.verify(token, config.jwt.secret);
 
       // Attach full user object without password
       req.user = await User.findById(decoded.id).select("-password");

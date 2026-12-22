@@ -1,9 +1,9 @@
 import jwt from "jsonwebtoken";
+import config from "../config/env.js";
 
 const generateToken = (id, role) => {
-  const secret = process.env.JWT_SECRET || process.env.AuthSecret || "farmeasy_jwt_secret";
-  return jwt.sign({ id, role }, secret, {
-    expiresIn: process.env.JWT_EXPIRE || "30d",
+  return jwt.sign({ id, role }, config.jwt.secret, {
+    expiresIn: config.jwt.expiresIn,
   });
 };
 

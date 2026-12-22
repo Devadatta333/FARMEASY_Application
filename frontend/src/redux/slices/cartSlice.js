@@ -1,19 +1,39 @@
 import { createSlice } from '@reduxjs/toolkit';
 
+// FarmEasy only supports whole-number kilogram quantities. Legacy cart data is
+// normalized on load so fractional values from older sessions cannot reach checkout.
+const normalizeQuantity = (value, fallback = 1) => {
+  const numeric = Number(value);
+  return Number.isSafeInteger(numeric) && numeric > 0 ? numeric : fallback;
+};
+
+const normalizeStock = (value) => {
+  const numeric = Number(value);
+  return Number.isSafeInteger(numeric) && numeric > 0 ? numeric : 99;
+};
+
 // Load cart from localStorage if present
 const loadInitialCart = () => {
   try {
     const storedCart = localStorage.getItem('farmeasy_cart');
     if (storedCart) {
       const parsed = JSON.parse(storedCart);
+      const items = (parsed.items || [])
+        .filter((item) => item && item._id)
+        .map((item) => ({
+          ...item,
+          quantity: normalizeQuantity(item.quantity),
+          maxStock: normalizeStock(item.maxStock),
+        }));
+      const totals = calculateCartTotals(items);
       return {
-        items: parsed.items || [],
+        items,
         farmerId: parsed.farmerId || null,
         farmerName: parsed.farmerName || null,
-        totalItems: parsed.totalItems || 0,
-        subtotal: parsed.subtotal || 0,
-        deliveryFee: parsed.deliveryFee || 0,
-        total: parsed.total || 0,
+        totalItems: totals.totalItems,
+        subtotal: totals.subtotal,
+        deliveryFee: totals.deliveryFee,
+        total: totals.total,
       };
     }
   } catch (err) {
@@ -64,7 +84,7 @@ const cartSlice = createSlice({
   reducers: {
     addToCart: (state, action) => {
       const payloadProduct = action.payload?.product || action.payload || {};
-      const quantity = action.payload?.quantity || payloadProduct?.selectedQuantity || 1;
+      const quantity = normalizeQuantity(action.payload?.quantity ?? payloadProduct?.selectedQuantity);
       const product = payloadProduct;
 
       // Extract image URL string
@@ -98,7 +118,7 @@ const cartSlice = createSlice({
           farmerId: itemFarmerId,
           farmerName: itemFarmerName,
           quantity: quantity,
-          maxStock: product.quantity || 99,
+          maxStock: normalizeStock(product.quantity),
         });
       }
 
@@ -113,7 +133,7 @@ const cartSlice = createSlice({
 
     replaceCartWithProduct: (state, action) => {
       const payloadProduct = action.payload?.product || action.payload || {};
-      const quantity = action.payload?.quantity || payloadProduct?.selectedQuantity || 1;
+      const quantity = normalizeQuantity(action.payload?.quantity ?? payloadProduct?.selectedQuantity);
       const product = payloadProduct;
 
       let imageUrl = 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=600&q=80';
@@ -136,7 +156,7 @@ const cartSlice = createSlice({
         farmerId: itemFarmerId,
         farmerName: itemFarmerName,
         quantity: quantity,
-        maxStock: product.quantity || 99,
+        maxStock: normalizeStock(product.quantity),
       }];
       state.farmerId = itemFarmerId;
       state.farmerName = itemFarmerName;
@@ -171,13 +191,14 @@ const cartSlice = createSlice({
     updateCartQuantity: (state, action) => {
       const { id, quantity } = action.payload;
       const item = state.items.find((i) => i._id === id);
+      const normalized = normalizeQuantity(quantity, 0);
 
       if (item) {
-        if (quantity <= 0) {
+        if (normalized === 0) {
           state.items = state.items.filter((i) => i._id !== id);
         } else {
           const max = item.maxStock !== undefined ? item.maxStock : 999;
-          item.quantity = Math.min(quantity, max);
+          item.quantity = Math.min(normalized, max);
         }
       }
 

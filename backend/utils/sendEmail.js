@@ -1,20 +1,21 @@
 import nodemailer from "nodemailer";
+import config from "../config/env.js";
 
 const sendEmail = async (options) => {
   // If SMTP config is provided, send real email, otherwise print email details to console for development
-  if (process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS) {
+  if (config.smtp.enabled) {
     const transporter = nodemailer.createTransport({
-      host: process.env.SMTP_HOST,
-      port: process.env.SMTP_PORT || 587,
+      host: config.smtp.host,
+      port: config.smtp.port,
       secure: false, // true for 465, false for other ports
       auth: {
-        user: process.env.SMTP_USER,
-        pass: process.env.SMTP_PASS,
+        user: config.smtp.user,
+        pass: config.smtp.pass,
       },
     });
 
     const message = {
-      from: `${process.env.FROM_NAME || "FarmEasy"} <${process.env.FROM_EMAIL || "noreply@farmeasy.com"}>`,
+      from: `${config.smtp.fromName} <${config.smtp.fromEmail}>`,
       to: options.email,
       subject: options.subject,
       text: options.message,
